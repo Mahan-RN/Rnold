@@ -11,9 +11,9 @@ class TopicResponse(BaseModel):
 
 
 class UpdateTopicRequest(BaseModel):
-    name: str | None
-    description: str | None
-    sort_order: int | None
+    name: str | None = None
+    description: str | None = None
+    sort_order: int | None = None
 
 
 class CreateTopicRequest(BaseModel):
