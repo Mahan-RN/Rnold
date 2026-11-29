@@ -72,6 +72,8 @@ def db_session() -> Generator[Session]:
 @pytest.fixture()
 def unauth_client(db_session: Session) -> Generator[TestClient]:
     app.dependency_overrides[get_db] = _make_override_get_db(db_session)
+    # Persist seeded data so tests can roll back to verify a router committed
+    db_session.commit()
     test_client = TestClient(app)
     yield test_client
     app.dependency_overrides.clear()
@@ -80,6 +82,8 @@ def unauth_client(db_session: Session) -> Generator[TestClient]:
 @pytest.fixture()
 def auth_user_client(current_user: User, db_session: Session) -> Generator[TestClient]:
     app.dependency_overrides[get_db] = _make_override_get_db(db_session)
+    # Persist seeded data so tests can roll back to verify a router committed
+    db_session.commit()
     app.dependency_overrides[get_current_user] = lambda: current_user
     test_client = TestClient(app)
     yield test_client
@@ -91,6 +95,8 @@ def auth_admin_client(
     current_admin: User, db_session: Session
 ) -> Generator[TestClient]:
     app.dependency_overrides[get_db] = _make_override_get_db(db_session)
+    # Persist seeded data so tests can roll back to verify a router committed
+    db_session.commit()
     app.dependency_overrides[get_current_user] = lambda: current_admin
     test_client = TestClient(app)
     yield test_client
