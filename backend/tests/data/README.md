@@ -52,3 +52,24 @@ The loader reads `<directory>/<topic folder>/<file>.R`, one level deep.
 | `valid_directory/Topic1_Test_Topic/nested/1_Ignored_Nested.R` | Invalid template two levels deep. Must be skipped. |
 | `invalid_template_directory/` | One template with a missing `Problem` tag. Loading logs a warning and raises `InvalidProblemTemplateFormatError`. |
 | `invalid_type_directory/` | One template with an out-of-range difficulty. Loading logs a warning and raises `ValidationError`. |
+
+## `topic_parser/`
+
+Used by [`tests/services/test_topic_parser.py`](../services/test_topic_parser.py).
+The files follow the format of
+[`backend/data/topics/topics.json`](../../data/topics/topics.json): a JSON list
+of objects with `name`, `description` and `sort_order`.
+
+| File | Purpose |
+| --- | --- |
+| `valid.json` | Two topics, `Test Topic` (sort order 10) and `Other Topic` (sort order 20). |
+| `updated.json` | The same two topics with new descriptions and sort orders (30 and 40). Used to check that existing topics are updated by name. |
+| `reordered.json` | The two topics from `valid.json` with their sort orders swapped. Used by an `xfail` test for a known limitation: swapping sort orders of existing topics raises `TopicConflictError`. |
+| `empty_list.json` | An empty list. Loads nothing. |
+| `not_a_list.json` | A single object instead of a list. Raises `InvalidTopicTemplateFormatError`. |
+| `missing_field.json` | Entry without `description`. Raises `InvalidTopicTemplateFormatError`. |
+| `wrong_type.json` | `sort_order: "ten"`. Raises `InvalidTopicTemplateFormatError`. |
+| `non_object_entry.json` | A list of strings. Raises `InvalidTopicTemplateFormatError`. |
+| `null_entry.json` | A list containing `null`. Raises `InvalidTopicTemplateFormatError`. |
+| `duplicate_sort_order.json` | Two topics with the same sort order. Raises `TopicConflictError`. |
+| `invalid_json.json` | Truncated, unparseable JSON. Raises `json.JSONDecodeError`. |
