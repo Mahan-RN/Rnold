@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import ConnectionPoolEntry, StaticPool
 
 from src.database import Base, get_db
+from src.dependency import get_current_user
 from src.main import app
 from src.models import (
     Difficulty,
@@ -21,6 +22,7 @@ from src.models import (
 )
 from tests.factory_types import (
     EvaluationCaseMaker,
+    OverrideGetDBMaker,
     ProblemMaker,
     SubmissionMaker,
     TopicMaker,
@@ -68,14 +70,48 @@ def db_session() -> Generator[Session]:
 
 
 @pytest.fixture()
-def client(db_session: Session) -> Generator[TestClient]:
-    def override_get_db() -> Generator[Session]:
-        yield db_session
-
-    app.dependency_overrides[get_db] = override_get_db
+def unauth_client(db_session: Session) -> Generator[TestClient]:
+    app.dependency_overrides[get_db] = _make_override_get_db(db_session)
     test_client = TestClient(app)
     yield test_client
     app.dependency_overrides.clear()
+
+
+@pytest.fixture()
+def auth_user_client(current_user: User, db_session: Session) -> Generator[TestClient]:
+    app.dependency_overrides[get_db] = _make_override_get_db(db_session)
+    app.dependency_overrides[get_current_user] = lambda: current_user
+    test_client = TestClient(app)
+    yield test_client
+    app.dependency_overrides.clear()
+
+
+@pytest.fixture()
+def auth_admin_client(
+    current_admin: User, db_session: Session
+) -> Generator[TestClient]:
+    app.dependency_overrides[get_db] = _make_override_get_db(db_session)
+    app.dependency_overrides[get_current_user] = lambda: current_admin
+    test_client = TestClient(app)
+    yield test_client
+    app.dependency_overrides.clear()
+
+
+@pytest.fixture()
+def current_user(make_user: UserMaker) -> User:
+    return make_user()
+
+
+@pytest.fixture()
+def current_admin(make_user: UserMaker) -> User:
+    return make_user(role=Role.ADMIN)
+
+
+def _make_override_get_db(session: Session) -> OverrideGetDBMaker:
+    def _make() -> Generator[Session]:
+        yield session
+
+    return _make
 
 
 ### Factories
@@ -127,7 +163,7 @@ def make_evaluation_case(db_session: Session) -> EvaluationCaseMaker:
     return _make
 
 
-@pytest.fixture
+@pytest.fixture()
 def make_user(db_session: Session) -> UserMaker:
     def _make(
         github_id: int = -1,
@@ -143,7 +179,7 @@ def make_user(db_session: Session) -> UserMaker:
     return _make
 
 
-@pytest.fixture
+@pytest.fixture()
 def make_submission(db_session: Session) -> SubmissionMaker:
     def _make(
         user_id: int = -1, problem_id: int = 1, accepted: bool = True

@@ -1,4 +1,7 @@
+from collections.abc import Generator
 from typing import Protocol
+
+from sqlalchemy.orm import Session
 
 from src.models import (
     Difficulty,
@@ -9,6 +12,10 @@ from src.models import (
     Topic,
     User,
 )
+
+
+class OverrideGetDBMaker(Protocol):
+    def __call__(self) -> Generator[Session]: ...
 
 
 class TopicMaker(Protocol):
