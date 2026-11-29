@@ -5,7 +5,10 @@ from sqlalchemy.orm import Session
 
 from src.database import get_db
 from src.dependency import CurrentAdmin
-from src.exceptions.evaluation_case_exceptions import EvaluationCaseNotFoundError
+from src.exceptions.evaluation_case_exceptions import (
+    EvaluationCaseConflictError,
+    EvaluationCaseNotFoundError,
+)
 from src.models import EvaluationCase
 from src.schemas.test_case import (
     CreateTestCaseRequest,
@@ -32,21 +35,32 @@ def get_test_case(test_case_id: int, session: DbSession) -> EvaluationCase:
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail=str(e))
 
 
-@router.post("", response_model=TestCaseResponse)
+@router.post(
+    "",
+    response_model=TestCaseResponse,
+    responses={409: {"description": "Test case cannot be added"}},
+)
 def add_test_case(
     request: CreateTestCaseRequest, session: DbSession, admin: CurrentAdmin
 ) -> EvaluationCase:
-    result = evaluation_case_services.insert_one(
-        **request.model_dump(), session=session
-    )
-    session.commit()
+    try:
+        result = evaluation_case_services.insert_one(
+            **request.model_dump(), session=session
+        )
+        session.commit()
+    except EvaluationCaseConflictError as e:
+        raise HTTPException(status.HTTP_409_CONFLICT, detail=str(e))
+
     return result
 
 
 @router.patch(
     "/{test_case_id}",
     response_model=TestCaseResponse,
-    responses={404: {"description": "Test case not found"}},
+    responses={
+        404: {"description": "Test case not found"},
+        409: {"description": "Test case cannot be updated"},
+    },
 )
 def update_test_case(
     test_case_id: int,
@@ -59,9 +73,12 @@ def update_test_case(
             **request.model_dump(), id=test_case_id, session=session
         )
         session.commit()
-        return result
     except EvaluationCaseNotFoundError as e:
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail=str(e))
+    except EvaluationCaseConflictError as e:
+        raise HTTPException(status.HTTP_409_CONFLICT, detail=str(e))
+
+    return result
 
 
 @router.delete(
