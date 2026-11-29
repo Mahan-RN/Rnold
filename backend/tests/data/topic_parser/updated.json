@@ -1,0 +1,12 @@
+[
+    {
+        "name": "Test Topic",
+        "description": "Updated description of the test topic.",
+        "sort_order": 30
+    },
+    {
+        "name": "Other Topic",
+        "description": "Updated description of the other topic.",
+        "sort_order": 40
+    }
+]

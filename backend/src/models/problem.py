@@ -20,7 +20,7 @@ class Problem(Base):
     __tablename__ = "problems"
 
     id: Mapped[int] = mapped_column(primary_key=True, init=False)
-    topic_id: Mapped[int] = mapped_column(ForeignKey("topics.id"))
+    topic_id: Mapped[int] = mapped_column(ForeignKey("topics.id", ondelete="CASCADE"))
     sort_order: Mapped[int]
     title: Mapped[str] = mapped_column(unique=True)
     description: Mapped[str]

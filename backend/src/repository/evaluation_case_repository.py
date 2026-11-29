@@ -21,12 +21,7 @@ def get_by_unique_constraint(
     stmt = select(EvaluationCase).where(
         EvaluationCase.problem_id == problem_id, EvaluationCase.sort_order == sort_order
     )
-    try:
-        evaluation_case = session.scalars(stmt).one_or_none()
-    except exc.MultipleResultsFound as e:
-        raise ConflictError(
-            f"Test case for problem ID {problem_id}, with sort order {sort_order} violates unique constraint"
-        ) from e
+    evaluation_case = session.scalars(stmt).one_or_none()
     if evaluation_case is None:
         raise NotFoundError(
             f"Test Case with problem ID {problem_id} and sort order {sort_order} not found"

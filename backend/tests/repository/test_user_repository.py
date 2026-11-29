@@ -2,11 +2,18 @@ from datetime import datetime
 from typing import TypedDict
 
 import pytest
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from src.exceptions.repository_exceptions import NotFoundError
-from src.models import Role
+from src.exceptions.repository_exceptions import ConflictError, NotFoundError
+from src.models import Problem, Role, Submission
 from src.repository import user_repository
+from tests.factory_types import (
+    ProblemMaker,
+    SubmissionMaker,
+    TopicMaker,
+    UserMaker,
+)
 
 
 class UserData(TypedDict):
@@ -16,110 +23,300 @@ class UserData(TypedDict):
     role: Role
 
 
-class TestUserRepository:
+class TestGetOne:
+    def test_no_match(self, db_session: Session) -> None:
+        with pytest.raises(NotFoundError):
+            user_repository.get_one(-1, db_session)
+
+    def test_no_match_with_existing_rows(
+        self, make_user: UserMaker, db_session: Session
+    ) -> None:
+        make_user()
+        with pytest.raises(NotFoundError):
+            user_repository.get_one(-2, db_session)
+
+    def test_match(self, make_user: UserMaker, db_session: Session) -> None:
+        make_user()
+        make_user(
+            github_id=-2,
+            github_email="user2@email.com",
+            username="user 2",
+            role=Role.ADMIN,
+        )
+
+        result = user_repository.get_one(-2, db_session)
+
+        assert result.github_id == -2
+        assert result.github_email == "user2@email.com"
+        assert result.username == "user 2"
+        assert result.role == Role.ADMIN
+
+
+class TestGetAll:
+    def test_empty(self, db_session: Session) -> None:
+        assert len(user_repository.get_all(db_session)) == 0
+
+    def test_multiple(self, make_user: UserMaker, db_session: Session) -> None:
+        make_user()
+        make_user(github_id=-2, username="user 2")
+
+        result = user_repository.get_all(db_session)
+
+        assert len(result) == 2
+        assert {user.github_id for user in result} == {-1, -2}
+
+    def test_ordered_by_username(
+        self, make_user: UserMaker, db_session: Session
+    ) -> None:
+        make_user(github_id=-1, username="charlie")
+        make_user(github_id=-2, username="alice")
+        make_user(github_id=-3, username="bob")
+
+        result = user_repository.get_all(db_session)
+
+        assert [user.username for user in result] == ["alice", "bob", "charlie"]
+        assert [user.github_id for user in result] == [-2, -3, -1]
+
+
+class TestInsertOne:
     def setup_method(self) -> None:
-        self.user1: UserData = {
-            "github_id": 123_456,
-            "github_email": "conan_barbarian@gmail.com",
-            "username": "Conan",
+        self.user_1: UserData = {
+            "github_id": -1,
+            "github_email": "user1@email.com",
+            "username": "user 1",
             "role": Role.USER,
         }
-        self.user2: UserData = {
-            "github_id": 69_696_767,
-            "github_email": "ed.brubaker@yahoo.com",
-            "username": "Ed Brubaker",
+        self.user_2: UserData = {
+            "github_id": -2,
+            "github_email": "user2@email.com",
+            "username": "user 2",
             "role": Role.USER,
         }
-        self.admin1: UserData = {
-            "github_id": 111_111,
-            "github_email": "meanAdmin@email.ca",
-            "username": "admin1",
+        self.admin_1: UserData = {
+            "github_id": -3,
+            "github_email": "admin1@email.com",
+            "username": "admin 1",
             "role": Role.ADMIN,
         }
 
-    def test_get_one_no_match(self, db_session: Session) -> None:
-        with pytest.raises(NotFoundError):
-            user_repository.get_one(1, db_session)
+    def test_insert_user(self, db_session: Session) -> None:
+        result = user_repository.insert_one(**self.user_1, session=db_session)
 
-    def test_get_all_empty(self, db_session: Session) -> None:
-        users = user_repository.get_all(db_session)
-        assert len(users) == 0
+        assert result.github_id == -1
+        assert result.github_email == "user1@email.com"
+        assert result.username == "user 1"
+        assert result.role == Role.USER
+        assert len(result.submissions) == 0
+        assert isinstance(result.created_at, datetime)
+        assert isinstance(result.last_login, datetime)
+        assert user_repository.get_one(-1, db_session) is result
 
-    def test_insert_one_user(self, db_session: Session) -> None:
-        user_repository.insert_one(**self.user1, session=db_session)
-        users = user_repository.get_all(db_session)
-        assert len(users) == 1
-        user = users[0]
-        assert user.github_id == self.user1["github_id"]
-        assert user.github_email == self.user1["github_email"]
-        assert user.username == self.user1["username"]
-        assert user.role == Role.USER
-        assert len(user.submissions) == 0
-        assert isinstance(user.created_at, datetime)
-        assert isinstance(user.last_login, datetime)
+    def test_insert_admin(self, db_session: Session) -> None:
+        result = user_repository.insert_one(**self.admin_1, session=db_session)
 
-    def test_insert_one_admin(self, db_session: Session) -> None:
-        user_repository.insert_one(**self.admin1, session=db_session)
-        users = user_repository.get_all(db_session)
-        assert len(users) == 1
-        user = users[0]
-        assert user.github_id == self.admin1["github_id"]
-        assert user.github_email == self.admin1["github_email"]
-        assert user.username == self.admin1["username"]
-        assert user.role == Role.ADMIN
-        assert len(user.submissions) == 0
-        assert isinstance(user.created_at, datetime)
-        assert isinstance(user.last_login, datetime)
+        assert result.github_id == -3
+        assert result.github_email == "admin1@email.com"
+        assert result.username == "admin 1"
+        assert result.role == Role.ADMIN
 
-    def test_insert_one_multiple(self, db_session: Session) -> None:
-        user_repository.insert_one(**self.user1, session=db_session)
-        user_repository.insert_one(**self.user2, session=db_session)
-        user_repository.insert_one(**self.admin1, session=db_session)
-        users = user_repository.get_all(db_session)
-        assert len(users) == 3
-
-    def test_update_one_no_match(self, db_session: Session) -> None:
-        with pytest.raises(NotFoundError):
-            user_repository.update_one(1, db_session)
-
-    def test_update_one_match_role(self, db_session: Session) -> None:
-        user = user_repository.insert_one(**self.user1, session=db_session)
-        assert user.username == "Conan"
-        assert user.role == Role.USER
-        user = user_repository.update_one(
-            github_id=self.user1["github_id"], session=db_session, role=Role.ADMIN
-        )
-        assert user.role == Role.ADMIN
-
-    def test_update_one_match_username(self, db_session: Session) -> None:
-        user = user_repository.insert_one(**self.user1, session=db_session)
-        assert user.username == "Conan"
-        assert user.github_email == "conan_barbarian@gmail.com"
-        user = user_repository.update_one(
-            self.user1["github_id"], db_session, username="ConanBarbarian"
-        )
-        assert user.github_email == "conan_barbarian@gmail.com"
-        assert user.username == "ConanBarbarian"
-
-    def test_update_one_match_role_username(self, db_session: Session) -> None:
-        user = user_repository.insert_one(**self.user1, session=db_session)
-        assert user.username == "Conan"
-        assert user.role == Role.USER
-        user = user_repository.update_one(
-            github_id=self.user1["github_id"],
+    def test_default_role_is_user(self, db_session: Session) -> None:
+        result = user_repository.insert_one(
+            github_id=-1,
+            github_email="user1@email.com",
+            username="user 1",
             session=db_session,
-            username="ConanBarbarian",
-            role=Role.ADMIN,
         )
-        assert user.role == Role.ADMIN
-        assert user.username == "ConanBarbarian"
 
-    def test_delete_one_no_match(self, db_session: Session) -> None:
+        assert result.role == Role.USER
+
+    def test_insert_multiple(self, db_session: Session) -> None:
+        user_repository.insert_one(**self.user_1, session=db_session)
+        user_repository.insert_one(**self.user_2, session=db_session)
+        user_repository.insert_one(**self.admin_1, session=db_session)
+
+        result = user_repository.get_all(db_session)
+
+        assert {user.github_id for user in result} == {-1, -2, -3}
+
+    def test_duplicate_email_and_username_allowed(self, db_session: Session) -> None:
+        # Only github_id is unique.
+        self.user_2["github_email"] = self.user_1["github_email"]
+        self.user_2["username"] = self.user_1["username"]
+        user_repository.insert_one(**self.user_1, session=db_session)
+        result = user_repository.insert_one(**self.user_2, session=db_session)
+
+        assert result.github_id == -2
+        assert len(user_repository.get_all(db_session)) == 2
+
+    def test_duplicate_github_id(self, db_session: Session) -> None:
+        user_repository.insert_one(**self.user_1, session=db_session)
+        self.user_2["github_id"] = self.user_1["github_id"]
+
+        with pytest.raises(ConflictError):
+            user_repository.insert_one(**self.user_2, session=db_session)
+
+
+class TestUpdateOne:
+    def test_no_match(self, db_session: Session) -> None:
         with pytest.raises(NotFoundError):
-            user_repository.delete_one(123456, db_session)
+            user_repository.update_one(-1, db_session)
 
-    def test_delete_one_match(self, db_session: Session) -> None:
-        user_repository.insert_one(**self.user1, session=db_session)
+    def test_no_match_with_existing_rows(
+        self, make_user: UserMaker, db_session: Session
+    ) -> None:
+        make_user()
+        with pytest.raises(NotFoundError):
+            user_repository.update_one(-2, db_session, username="new")
+
+    def test_no_fields_is_noop(self, make_user: UserMaker, db_session: Session) -> None:
+        make_user()
+
+        result = user_repository.update_one(-1, db_session)
+
+        assert result.github_id == -1
+        assert result.github_email == "user1@email.com"
+        assert result.username == "user 1"
+        assert result.role == Role.USER
+
+    def test_match_username(self, make_user: UserMaker, db_session: Session) -> None:
+        make_user()
+
+        result = user_repository.update_one(-1, db_session, username="new name")
+
+        assert result.github_id == -1
+        assert result.github_email == "user1@email.com"
+        assert result.username == "new name"
+        assert result.role == Role.USER
+
+    def test_match_username_empty_string(
+        self, make_user: UserMaker, db_session: Session
+    ) -> None:
+        # "" is falsy but not None, so it must still be applied.
+        make_user()
+
+        result = user_repository.update_one(-1, db_session, username="")
+
+        assert result.username == ""
+
+    def test_match_role_promote(
+        self, make_user: UserMaker, db_session: Session
+    ) -> None:
+        make_user()
+
+        result = user_repository.update_one(-1, db_session, role=Role.ADMIN)
+
+        assert result.github_id == -1
+        assert result.github_email == "user1@email.com"
+        assert result.username == "user 1"
+        assert result.role == Role.ADMIN
+
+    def test_match_role_demote(self, make_user: UserMaker, db_session: Session) -> None:
+        make_user(role=Role.ADMIN)
+
+        result = user_repository.update_one(-1, db_session, role=Role.USER)
+
+        assert result.role == Role.USER
+
+    def test_match_all(self, make_user: UserMaker, db_session: Session) -> None:
+        make_user()
+
+        result = user_repository.update_one(
+            github_id=-1, session=db_session, username="new name", role=Role.ADMIN
+        )
+
+        assert result.github_id == -1
+        assert result.github_email == "user1@email.com"
+        assert result.username == "new name"
+        assert result.role == Role.ADMIN
+
+    def test_only_updates_target(
+        self, make_user: UserMaker, db_session: Session
+    ) -> None:
+        make_user()
+        make_user(github_id=-2, username="user 2")
+
+        user_repository.update_one(-1, db_session, username="new", role=Role.ADMIN)
+
+        untouched = user_repository.get_one(-2, db_session)
+        assert untouched.username == "user 2"
+        assert untouched.role == Role.USER
+
+
+class TestDeleteOne:
+    def test_no_match(self, db_session: Session) -> None:
+        with pytest.raises(NotFoundError):
+            user_repository.delete_one(-1, db_session)
+
+    def test_no_match_with_existing_rows(
+        self, make_user: UserMaker, db_session: Session
+    ) -> None:
+        make_user()
+
+        with pytest.raises(NotFoundError):
+            user_repository.delete_one(-2, db_session)
         assert len(user_repository.get_all(db_session)) == 1
-        user_repository.delete_one(self.user1["github_id"], db_session)
+
+    def test_match(self, make_user: UserMaker, db_session: Session) -> None:
+        make_user()
+
+        user_repository.delete_one(-1, db_session)
+
+        with pytest.raises(NotFoundError):
+            user_repository.get_one(-1, db_session)
         assert len(user_repository.get_all(db_session)) == 0
+
+    def test_only_deletes_target(
+        self, make_user: UserMaker, db_session: Session
+    ) -> None:
+        make_user()
+        make_user(github_id=-2, username="user 2")
+
+        user_repository.delete_one(-1, db_session)
+
+        remaining = user_repository.get_all(db_session)
+        assert [user.github_id for user in remaining] == [-2]
+
+    def test_twice_raises(self, make_user: UserMaker, db_session: Session) -> None:
+        make_user()
+        user_repository.delete_one(-1, db_session)
+
+        with pytest.raises(NotFoundError):
+            user_repository.delete_one(-1, db_session)
+
+    def test_cascades_to_submissions(
+        self,
+        make_user: UserMaker,
+        make_topic: TopicMaker,
+        make_problem: ProblemMaker,
+        make_submission: SubmissionMaker,
+        db_session: Session,
+    ) -> None:
+        make_user()
+        make_user(github_id=-2, username="user 2")
+        make_topic()
+        make_problem()
+        make_submission(user_id=-1)
+        make_submission(user_id=-1, accepted=False)
+        make_submission(user_id=-2)
+
+        user_repository.delete_one(-1, db_session)
+
+        remaining = db_session.scalars(select(Submission)).all()
+        assert [submission.user_id for submission in remaining] == [-2]
+
+    def test_does_not_delete_problems(
+        self,
+        make_user: UserMaker,
+        make_topic: TopicMaker,
+        make_problem: ProblemMaker,
+        make_submission: SubmissionMaker,
+        db_session: Session,
+    ) -> None:
+        make_user()
+        make_topic()
+        problem = make_problem()
+        make_submission()
+
+        user_repository.delete_one(-1, db_session)
+
+        assert db_session.get(Problem, 1) is problem

@@ -180,21 +180,21 @@ def _validate_sections(sections: list[str]) -> None:
     PROBLEM_HEADER = "Problem"
     TEST_CASE_HEADER = "Test Case"
 
-    if len(sections) < 3:
+    if len(sections) < 4:
         raise InvalidProblemTemplateFormatError(
             "A Problem template file must at least have 3 sections: Preamble, Problem, Test Case"
         )
-    if PREAMBLE_HEADER not in sections[1]:
+    if PREAMBLE_HEADER not in sections[1].partition("\n")[0]:
         raise InvalidProblemTemplateFormatError(
             "Preamble tag missing from the first section of the template"
         )
-    if PROBLEM_HEADER not in sections[2]:
+    if PROBLEM_HEADER not in sections[2].partition("\n")[0]:
         raise InvalidProblemTemplateFormatError(
             "Problem tag missing from the second section of the template"
         )
     for i in range(3, len(sections)):
         curr_section = sections[i]
-        if TEST_CASE_HEADER not in curr_section:
+        if TEST_CASE_HEADER not in curr_section.partition("\n")[0]:
             raise InvalidProblemTemplateFormatError(
                 "Test Case tag missing from the third section of the template"
             )
@@ -231,18 +231,41 @@ def _problem_parser(text: str) -> ParsedProblem:
         "starter_code": "",
     }
 
+    found_topic_name = False
+    found_sort_order = False
+    found_title = False
+    found_difficulty = False
+    metadata_end_line = 0
+
     for i in range(1, len(lines)):
         curr_line = lines[i]
 
         if TOPIC_NAME_KEY in curr_line:
             data["topic_name"] = _extract_metadata_from_line(curr_line, TOPIC_NAME_KEY)
+            found_topic_name = True
         elif SORT_ORDER_KEY in curr_line:
             data["sort_order"] = _extract_metadata_from_line(curr_line, SORT_ORDER_KEY)
+            found_sort_order = True
         elif TITLE_KEY in curr_line:
             data["title"] = _extract_metadata_from_line(curr_line, TITLE_KEY)
+            found_title = True
         elif DIFFICULTY_KEY in curr_line:
             data["difficulty"] = _extract_metadata_from_line(curr_line, DIFFICULTY_KEY)
-        elif BEGIN_DESCRIPTION in curr_line:
+            found_difficulty = True
+
+        if found_topic_name and found_sort_order and found_title and found_difficulty:
+            metadata_end_line = i
+            break
+
+        if BEGIN_DESCRIPTION in curr_line:
+            raise InvalidProblemTemplateFormatError(
+                "Problem template is missing a required metadata key"
+            )
+
+    for i in range(metadata_end_line + 1, len(lines)):
+        curr_line = lines[i]
+
+        if BEGIN_DESCRIPTION in curr_line:
             is_description = True
         elif is_description and END_DESCRIPTION not in curr_line:
             data["description"] += curr_line.strip() + "\n"
@@ -287,6 +310,11 @@ def _test_case_parser(text: str) -> ParsedTestCase:
             data["code"] += curr_line.rstrip(" \t") + "\n"
         elif END_CODE in curr_line:
             break
+
+    if not data["code"].strip():
+        raise InvalidProblemTemplateFormatError(
+            "Test Case section has no test case code"
+        )
 
     return ParsedTestCase.model_validate(data)
 

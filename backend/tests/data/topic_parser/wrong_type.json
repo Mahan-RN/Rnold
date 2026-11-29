@@ -1,0 +1,7 @@
+[
+    {
+        "name": "Test Topic",
+        "description": "sort_order is not an integer.",
+        "sort_order": "ten"
+    }
+]

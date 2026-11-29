@@ -10,7 +10,7 @@ from src.models import Role, User
 def get_one(github_id: int, session: Session) -> User:
     user = session.get(User, github_id)
     if user is None:
-        raise NotFoundError(f"User with GitHUb ID {github_id} not found")
+        raise NotFoundError(f"User with GitHub ID {github_id} not found")
 
     return user
 
@@ -34,7 +34,7 @@ def insert_one(
         session.flush()
     except exc.IntegrityError as e:
         session.rollback()
-        raise ConflictError("Faield to insert user") from e
+        raise ConflictError("Failed to insert user") from e
 
     return user
 
@@ -52,12 +52,7 @@ def update_one(
     if role is not None:
         user.role = role
 
-    try:
-        session.flush()
-    except exc.IntegrityError as e:
-        session.rollback()
-        raise ConflictError("Failed to update user") from e
-
+    session.flush()
     return user
 
 
