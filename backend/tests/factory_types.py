@@ -1,6 +1,14 @@
 from typing import Protocol
 
-from src.models import Difficulty, EvaluationCase, Problem, Role, Topic, User
+from src.models import (
+    Difficulty,
+    EvaluationCase,
+    Problem,
+    Role,
+    Submission,
+    Topic,
+    User,
+)
 
 
 class TopicMaker(Protocol):
@@ -38,3 +46,9 @@ class EvaluationCaseMaker(Protocol):
         code: str = ...,
         sort_order: int = ...,
     ) -> EvaluationCase: ...
+
+
+class SubmissionMaker(Protocol):
+    def __call__(
+        self, user_id: int = ..., problem_id: int = ..., accepted: bool = ...
+    ) -> Submission: ...

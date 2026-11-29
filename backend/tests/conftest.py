@@ -8,8 +8,22 @@ from sqlalchemy.pool import StaticPool
 
 from src.database import Base, get_db
 from src.main import app
-from src.models import Difficulty, EvaluationCase, Problem, Role, Topic, User
-from tests.factory_types import EvaluationCaseMaker, ProblemMaker, TopicMaker, UserMaker
+from src.models import (
+    Difficulty,
+    EvaluationCase,
+    Problem,
+    Role,
+    Submission,
+    Topic,
+    User,
+)
+from tests.factory_types import (
+    EvaluationCaseMaker,
+    ProblemMaker,
+    SubmissionMaker,
+    TopicMaker,
+    UserMaker,
+)
 
 test_engine = create_engine(
     "sqlite:///:memory:",
@@ -105,5 +119,18 @@ def make_user(db_session: Session) -> UserMaker:
         db_session.add(user)
         db_session.flush()
         return user
+
+    return _make
+
+
+@pytest.fixture
+def make_submission(db_session: Session) -> SubmissionMaker:
+    def _make(
+        user_id: int = 1, problem_id: int = 1, accepted: bool = True
+    ) -> Submission:
+        submission = Submission(user_id, problem_id, accepted)
+        db_session.add(submission)
+        db_session.flush()
+        return submission
 
     return _make
