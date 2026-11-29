@@ -73,6 +73,6 @@ def delete_test_case(
     try:
         evaluation_case_services.delete_one(test_case_id, session)
         session.commit()
-        return Response(status.HTTP_204_NO_CONTENT)
+        return Response(status_code=status.HTTP_204_NO_CONTENT)
     except EvaluationCaseNotFoundError as e:
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail=str(e))
