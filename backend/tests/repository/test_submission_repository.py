@@ -1,191 +1,461 @@
-from datetime import datetime
+from datetime import datetime, timedelta
+from typing import TypedDict
 
 import pytest
 from sqlalchemy.orm import Session
 
-from src.exceptions.repository_exceptions import NotFoundError
-from src.models import Difficulty, Problem, Role, Topic, User
+from src.exceptions.repository_exceptions import ConflictError, NotFoundError
+from src.models import Problem, Submission, User
 from src.repository import submission_repository
+from tests.factory_types import (
+    ProblemMaker,
+    SubmissionMaker,
+    TopicMaker,
+    UserMaker,
+)
+
+BASE_TIME = datetime(2026, 1, 1, 12, 0, 0)
 
 
-class TestSubmissionRepository:
-    def setup_method(self) -> None:
-        self.admin1 = User(
-            github_id=123,
-            github_email="user@email.com",
-            username="user1",
-            role=Role.ADMIN,
-        )
-        self.topic_1 = Topic(
-            "Arithmetic Operations", "Simple mathematical operations", 10
-        )
-        self.problem_1 = Problem(
-            topic_id=1,
-            sort_order=1,
-            title="summation",
-            description="some string",
-            difficulty=Difficulty.EASY,
-            starter_code="some starter code",
-        )
+class SubmissionData(TypedDict):
+    user_id: int
+    problem_id: int
+    accepted: bool
 
-    def test_get_one_no_match(self, db_session: Session) -> None:
+
+@pytest.fixture(autouse=True)
+def users(make_user: UserMaker) -> list[User]:
+    """Two users (github IDs -1 and -2) to attach submissions to."""
+    return [
+        make_user(),
+        make_user(github_id=-2, github_email="user2@email.com", username="user 2"),
+    ]
+
+
+@pytest.fixture(autouse=True)
+def problems(make_topic: TopicMaker, make_problem: ProblemMaker) -> list[Problem]:
+    """A topic with two problems (IDs 1 and 2) to attach submissions to."""
+    make_topic()
+    return [make_problem(), make_problem(title="problem 2", sort_order=20)]
+
+
+def set_created_at(
+    submission: Submission, minutes: int, session: Session
+) -> Submission:
+    """`created_at` is server-generated with second resolution, so pin it to
+    make ordering by it deterministic."""
+    submission.created_at = BASE_TIME + timedelta(minutes=minutes)
+    session.flush()
+    return submission
+
+
+class TestGetOne:
+    def test_no_match(self, db_session: Session) -> None:
         with pytest.raises(NotFoundError):
             submission_repository.get_one(1, db_session)
 
+    def test_no_match_with_existing_rows(
+        self, make_submission: SubmissionMaker, db_session: Session
+    ) -> None:
+        make_submission()
+        with pytest.raises(NotFoundError):
+            submission_repository.get_one(2, db_session)
+
+    def test_match(self, make_submission: SubmissionMaker, db_session: Session) -> None:
+        make_submission()
+        make_submission(user_id=-2, problem_id=2, accepted=False)
+
+        result = submission_repository.get_one(2, db_session)
+
+        assert result.id == 2
+        assert result.user_id == -2
+        assert result.problem_id == 2
+        assert result.accepted is False
+
+
+class TestGetAll:
+    def test_empty(self, db_session: Session) -> None:
+        assert len(submission_repository.get_all(db_session)) == 0
+
+    def test_multiple(
+        self, make_submission: SubmissionMaker, db_session: Session
+    ) -> None:
+        make_submission()
+        make_submission(user_id=-2, problem_id=2)
+
+        result = submission_repository.get_all(db_session)
+
+        assert len(result) == 2
+        assert {submission.id for submission in result} == {1, 2}
+
+    def test_ordered_by_created_at_desc(
+        self, make_submission: SubmissionMaker, db_session: Session
+    ) -> None:
+        set_created_at(make_submission(), 10, db_session)
+        set_created_at(make_submission(user_id=-2), 30, db_session)
+        set_created_at(make_submission(problem_id=2), 20, db_session)
+
+        result = submission_repository.get_all(db_session)
+
+        assert [submission.id for submission in result] == [2, 3, 1]
+
+
+class TestGetPerProblemPerUser:
+    def test_empty(self, db_session: Session) -> None:
+        assert (
+            len(submission_repository.get_per_problem_per_user(-1, 1, db_session)) == 0
+        )
+
+    def test_filters_by_user_and_problem(
+        self, make_submission: SubmissionMaker, db_session: Session
+    ) -> None:
+        make_submission(user_id=-1, problem_id=1)
+        make_submission(user_id=-1, problem_id=2)
+        make_submission(user_id=-2, problem_id=1)
+        make_submission(user_id=-2, problem_id=2)
+
+        for expected_id, (user_id, problem_id) in enumerate(
+            [(-1, 1), (-1, 2), (-2, 1), (-2, 2)], start=1
+        ):
+            result = submission_repository.get_per_problem_per_user(
+                user_id, problem_id, db_session
+            )
+            assert [submission.id for submission in result] == [expected_id]
+
+    def test_no_match_for_user(
+        self, make_submission: SubmissionMaker, db_session: Session
+    ) -> None:
+        make_submission(user_id=-1, problem_id=1)
+
+        result = submission_repository.get_per_problem_per_user(-2, 1, db_session)
+
+        assert len(result) == 0
+
+    def test_no_match_for_problem(
+        self, make_submission: SubmissionMaker, db_session: Session
+    ) -> None:
+        make_submission(user_id=-1, problem_id=1)
+
+        result = submission_repository.get_per_problem_per_user(-1, 2, db_session)
+
+        assert len(result) == 0
+
+    def test_includes_accepted_and_rejected(
+        self, make_submission: SubmissionMaker, db_session: Session
+    ) -> None:
+        make_submission(accepted=False)
+        make_submission(accepted=True)
+
+        result = submission_repository.get_per_problem_per_user(-1, 1, db_session)
+
+        assert {submission.accepted for submission in result} == {True, False}
+
+    def test_ordered_by_created_at_desc(
+        self, make_submission: SubmissionMaker, db_session: Session
+    ) -> None:
+        set_created_at(make_submission(), 10, db_session)
+        set_created_at(make_submission(), 30, db_session)
+        set_created_at(make_submission(), 20, db_session)
+
+        result = submission_repository.get_per_problem_per_user(-1, 1, db_session)
+
+        assert [submission.id for submission in result] == [2, 3, 1]
+
+
+class TestGetCompletedProblemsPerUser:
+    def test_no_submissions(self, db_session: Session) -> None:
+        result = submission_repository.get_completed_problems_per_user(-1, db_session)
+        assert len(result) == 0
+
+    def test_only_rejected(
+        self, make_submission: SubmissionMaker, db_session: Session
+    ) -> None:
+        make_submission(problem_id=1, accepted=False)
+        make_submission(problem_id=2, accepted=False)
+
+        result = submission_repository.get_completed_problems_per_user(-1, db_session)
+
+        assert len(result) == 0
+
+    def test_accepted(
+        self, make_submission: SubmissionMaker, db_session: Session
+    ) -> None:
+        make_submission(problem_id=1, accepted=True)
+        make_submission(problem_id=2, accepted=False)
+
+        result = submission_repository.get_completed_problems_per_user(-1, db_session)
+
+        assert list(result) == [1]
+
+    def test_multiple_problems(
+        self, make_submission: SubmissionMaker, db_session: Session
+    ) -> None:
+        make_submission(problem_id=1, accepted=True)
+        make_submission(problem_id=2, accepted=True)
+
+        result = submission_repository.get_completed_problems_per_user(-1, db_session)
+
+        assert sorted(result) == [1, 2]
+
+    def test_distinct_problem_ids(
+        self, make_submission: SubmissionMaker, db_session: Session
+    ) -> None:
+        make_submission(problem_id=1, accepted=True)
+        make_submission(problem_id=1, accepted=True)
+        make_submission(problem_id=1, accepted=False)
+
+        result = submission_repository.get_completed_problems_per_user(-1, db_session)
+
+        assert list(result) == [1]
+
+    def test_ignores_other_users(
+        self, make_submission: SubmissionMaker, db_session: Session
+    ) -> None:
+        make_submission(user_id=-2, problem_id=1, accepted=True)
+        make_submission(user_id=-1, problem_id=2, accepted=True)
+
+        result = submission_repository.get_completed_problems_per_user(-1, db_session)
+
+        assert list(result) == [2]
+
+
+class TestGetProblemStatusPerUser:
+    def test_no_submissions(self, db_session: Session) -> None:
+        assert (
+            submission_repository.get_problem_status_per_user(-1, 1, db_session)
+            is False
+        )
+
+    def test_only_rejected(
+        self, make_submission: SubmissionMaker, db_session: Session
+    ) -> None:
+        make_submission(accepted=False)
+        make_submission(accepted=False)
+
+        assert (
+            submission_repository.get_problem_status_per_user(-1, 1, db_session)
+            is False
+        )
+
+    def test_accepted(
+        self, make_submission: SubmissionMaker, db_session: Session
+    ) -> None:
+        make_submission(accepted=True)
+
+        assert (
+            submission_repository.get_problem_status_per_user(-1, 1, db_session) is True
+        )
+
+    def test_accepted_after_rejected(
+        self, make_submission: SubmissionMaker, db_session: Session
+    ) -> None:
+        make_submission(accepted=False)
+        make_submission(accepted=True)
+        make_submission(accepted=False)
+
+        assert (
+            submission_repository.get_problem_status_per_user(-1, 1, db_session) is True
+        )
+
+    def test_ignores_other_users(
+        self, make_submission: SubmissionMaker, db_session: Session
+    ) -> None:
+        make_submission(user_id=-2, accepted=True)
+
+        assert (
+            submission_repository.get_problem_status_per_user(-1, 1, db_session)
+            is False
+        )
+
+    def test_ignores_other_problems(
+        self, make_submission: SubmissionMaker, db_session: Session
+    ) -> None:
+        make_submission(problem_id=2, accepted=True)
+
+        assert (
+            submission_repository.get_problem_status_per_user(-1, 1, db_session)
+            is False
+        )
+
+
+class TestInsertOne:
+    def setup_method(self) -> None:
+        self.submission_1: SubmissionData = {
+            "user_id": -1,
+            "problem_id": 1,
+            "accepted": True,
+        }
+        self.submission_2: SubmissionData = {
+            "user_id": -2,
+            "problem_id": 2,
+            "accepted": False,
+        }
+
     def test_insert_one(self, db_session: Session) -> None:
-        db_session.add(self.admin1)
-        db_session.add(self.topic_1)
-        db_session.add(self.problem_1)
-        db_session.flush()
         result = submission_repository.insert_one(
-            user_id=self.admin1.github_id,
-            problem_id=self.problem_1.id,
-            accepted=True,
-            session=db_session,
+            **self.submission_1, session=db_session
         )
+
         assert result.id == 1
-        assert result.user_id == 123
+        assert result.user_id == -1
         assert result.problem_id == 1
-        assert result.accepted == True
+        assert result.accepted is True
         assert isinstance(result.created_at, datetime)
-        assert result.user == self.admin1
-        assert result.problem == self.problem_1
+        assert submission_repository.get_one(1, db_session) is result
 
-    def test_get_one_match(self, db_session: Session) -> None:
-        db_session.add(self.admin1)
-        db_session.add(self.topic_1)
-        db_session.add(self.problem_1)
-        db_session.flush()
-        submission = submission_repository.insert_one(
-            user_id=self.admin1.github_id,
-            problem_id=self.problem_1.id,
-            accepted=True,
-            session=db_session,
+    def test_insert_rejected(self, db_session: Session) -> None:
+        result = submission_repository.insert_one(
+            **self.submission_2, session=db_session
         )
-        result = submission_repository.get_one(1, db_session)
-        assert result == submission
 
-    def test_get_all(self, db_session: Session) -> None:
-        db_session.add(self.admin1)
-        db_session.add(self.topic_1)
-        db_session.add(self.problem_1)
-        db_session.flush()
-        submission1 = submission_repository.insert_one(
-            user_id=self.admin1.github_id,
-            problem_id=self.problem_1.id,
-            accepted=True,
-            session=db_session,
-        )
-        submission2 = submission_repository.insert_one(
-            user_id=self.admin1.github_id,
-            problem_id=self.problem_1.id,
-            accepted=True,
-            session=db_session,
-        )
-        results = submission_repository.get_all(db_session)
-        assert len(results) == 2
-        assert results[0] == submission1
-        assert results[1] == submission2
+        assert result.accepted is False
 
-    def test_get_per_problem_per_user(self, db_session: Session) -> None:
-        db_session.add(self.admin1)
-        db_session.add(self.topic_1)
-        db_session.add(self.problem_1)
-        # Setup second user and second problem
-        user2 = User(
-            github_id=456,
-            github_email="user@email.com",
-            username="user1",
-            role=Role.USER,
+    def test_insert_multiple(self, db_session: Session) -> None:
+        first = submission_repository.insert_one(
+            **self.submission_1, session=db_session
         )
-        problem_2 = Problem(
-            topic_id=1,
-            sort_order=1,
-            title="subtraction",
-            description="some string",
-            difficulty=Difficulty.EASY,
-            starter_code="some starter code",
+        second = submission_repository.insert_one(
+            **self.submission_2, session=db_session
         )
-        db_session.add(user2)
-        db_session.add(problem_2)
-        db_session.flush()
-        # First user, first problem
-        submission1 = submission_repository.insert_one(
-            user_id=self.admin1.github_id,
-            problem_id=self.problem_1.id,
-            accepted=True,
-            session=db_session,
-        )
-        # First user, second problem
-        submission2 = submission_repository.insert_one(
-            user_id=self.admin1.github_id,
-            problem_id=problem_2.id,
-            accepted=True,
-            session=db_session,
-        )
-        # Second user, first problem
-        submission3 = submission_repository.insert_one(
-            user_id=user2.github_id,
-            problem_id=self.problem_1.id,
-            accepted=True,
-            session=db_session,
-        )
-        # Second user, second problem
-        submission4 = submission_repository.insert_one(
-            user_id=user2.github_id,
-            problem_id=problem_2.id,
-            accepted=True,
-            session=db_session,
-        )
-        # Now test
-        result1 = submission_repository.get_per_problem_per_user(
-            self.admin1.github_id, self.problem_1.id, db_session
-        )
-        assert len(result1) == 1
-        assert result1[0] == submission1
-        result2 = submission_repository.get_per_problem_per_user(
-            self.admin1.github_id, problem_2.id, db_session
-        )
-        assert len(result2) == 1
-        assert result2[0] == submission2
-        result3 = submission_repository.get_per_problem_per_user(
-            user2.github_id, self.problem_1.id, db_session
-        )
-        assert len(result3) == 1
-        assert result3[0] == submission3
-        result4 = submission_repository.get_per_problem_per_user(
-            user2.github_id, problem_2.id, db_session
-        )
-        assert len(result4) == 1
-        assert result4[0] == submission4
 
-    def test_delete_one_no_match(self, db_session: Session) -> None:
-        db_session.add(self.admin1)
-        db_session.add(self.topic_1)
-        db_session.add(self.problem_1)
-        db_session.flush()
-        insert_result = submission_repository.insert_one(
-            user_id=self.admin1.github_id,
-            problem_id=self.problem_1.id,
-            accepted=True,
-            session=db_session,
+        assert first.id == 1
+        assert second.id == 2
+        assert len(submission_repository.get_all(db_session)) == 2
+
+    def test_duplicate_submissions_allowed(self, db_session: Session) -> None:
+        # No uniqueness on (user_id, problem_id): users may resubmit.
+        submission_repository.insert_one(**self.submission_1, session=db_session)
+        submission_repository.insert_one(**self.submission_1, session=db_session)
+
+        result = submission_repository.get_per_problem_per_user(-1, 1, db_session)
+
+        assert len(result) == 2
+
+    def test_resolves_relationships(
+        self, users: list[User], problems: list[Problem], db_session: Session
+    ) -> None:
+        result = submission_repository.insert_one(
+            **self.submission_1, session=db_session
         )
+
+        assert result.user is users[0]
+        assert result.problem is problems[0]
+
+    def test_null_accepted_raises_conflict(self, db_session: Session) -> None:
+        with pytest.raises(ConflictError):
+            submission_repository.insert_one(
+                user_id=-1,
+                problem_id=1,
+                accepted=None,  # type: ignore[arg-type]
+                session=db_session,
+            )
+
+
+class TestDeleteOne:
+    def test_no_match(self, db_session: Session) -> None:
         with pytest.raises(NotFoundError):
-            submission_repository.delete_one(111, db_session)
-        get_result = submission_repository.get_one(insert_result.id, db_session)
-        assert get_result == insert_result
+            submission_repository.delete_one(1, db_session)
 
-    def test_delete_one_match(self, db_session: Session) -> None:
-        db_session.add(self.admin1)
-        db_session.add(self.topic_1)
-        db_session.add(self.problem_1)
-        db_session.flush()
-        insert_result = submission_repository.insert_one(
-            user_id=self.admin1.github_id,
-            problem_id=self.problem_1.id,
-            accepted=True,
-            session=db_session,
-        )
-        submission_repository.delete_one(insert_result.id, db_session)
+    def test_no_match_with_existing_rows(
+        self, make_submission: SubmissionMaker, db_session: Session
+    ) -> None:
+        make_submission()
+
         with pytest.raises(NotFoundError):
-            submission_repository.get_one(insert_result.id, db_session)
+            submission_repository.delete_one(2, db_session)
+        assert len(submission_repository.get_all(db_session)) == 1
+
+    def test_match(self, make_submission: SubmissionMaker, db_session: Session) -> None:
+        make_submission()
+
+        submission_repository.delete_one(1, db_session)
+
+        with pytest.raises(NotFoundError):
+            submission_repository.get_one(1, db_session)
+        assert len(submission_repository.get_all(db_session)) == 0
+
+    def test_only_deletes_target(
+        self, make_submission: SubmissionMaker, db_session: Session
+    ) -> None:
+        make_submission()
+        make_submission()
+
+        submission_repository.delete_one(1, db_session)
+
+        remaining = submission_repository.get_all(db_session)
+        assert [submission.id for submission in remaining] == [2]
+
+    def test_twice_raises(
+        self, make_submission: SubmissionMaker, db_session: Session
+    ) -> None:
+        make_submission()
+        submission_repository.delete_one(1, db_session)
+
+        with pytest.raises(NotFoundError):
+            submission_repository.delete_one(1, db_session)
+
+    def test_does_not_delete_user_or_problem(
+        self,
+        users: list[User],
+        problems: list[Problem],
+        make_submission: SubmissionMaker,
+        db_session: Session,
+    ) -> None:
+        make_submission()
+
+        submission_repository.delete_one(1, db_session)
+
+        assert db_session.get(User, -1) is users[0]
+        assert db_session.get(Problem, 1) is problems[0]
+
+
+class TestDeleteUserSubmissions:
+    def test_no_submissions(self, db_session: Session) -> None:
+        submission_repository.delete_user_submissions(-1, db_session)
+        assert len(submission_repository.get_all(db_session)) == 0
+
+    def test_unknown_user_is_noop(
+        self, make_submission: SubmissionMaker, db_session: Session
+    ) -> None:
+        make_submission()
+
+        submission_repository.delete_user_submissions(-999, db_session)
+
+        assert len(submission_repository.get_all(db_session)) == 1
+
+    def test_deletes_all_for_user(
+        self, make_submission: SubmissionMaker, db_session: Session
+    ) -> None:
+        make_submission(problem_id=1)
+        make_submission(problem_id=2, accepted=False)
+
+        submission_repository.delete_user_submissions(-1, db_session)
+
+        assert len(submission_repository.get_all(db_session)) == 0
+        with pytest.raises(NotFoundError):
+            submission_repository.get_one(1, db_session)
+
+    def test_only_deletes_target_user(
+        self, make_submission: SubmissionMaker, db_session: Session
+    ) -> None:
+        make_submission(user_id=-1)
+        make_submission(user_id=-2)
+        make_submission(user_id=-1, problem_id=2)
+
+        submission_repository.delete_user_submissions(-1, db_session)
+
+        remaining = submission_repository.get_all(db_session)
+        assert [submission.id for submission in remaining] == [2]
+        assert remaining[0].user_id == -2
+
+    def test_does_not_delete_user(
+        self,
+        users: list[User],
+        make_submission: SubmissionMaker,
+        db_session: Session,
+    ) -> None:
+        make_submission()
+
+        submission_repository.delete_user_submissions(-1, db_session)
+
+        assert db_session.get(User, -1) is users[0]

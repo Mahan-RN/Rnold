@@ -126,7 +126,7 @@ def make_user(db_session: Session) -> UserMaker:
 @pytest.fixture
 def make_submission(db_session: Session) -> SubmissionMaker:
     def _make(
-        user_id: int = 1, problem_id: int = 1, accepted: bool = True
+        user_id: int = -1, problem_id: int = 1, accepted: bool = True
     ) -> Submission:
         submission = Submission(user_id, problem_id, accepted)
         db_session.add(submission)
