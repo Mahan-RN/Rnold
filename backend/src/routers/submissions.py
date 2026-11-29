@@ -6,7 +6,10 @@ from sqlalchemy.orm import Session
 
 from src.database import get_db
 from src.dependency import CurrentAdmin, CurrentUser
-from src.exceptions.submission_exceptions import SubmissionNotFoundError
+from src.exceptions.submission_exceptions import (
+    SubmissionConflictError,
+    SubmissionNotFoundError,
+)
 from src.models import Submission
 from src.schemas.submission import CreateSubmissionRequest, SubmissionResponse
 from src.services import submission_services
@@ -42,7 +45,9 @@ def get_problem_status_per_user(
 
 
 @router.get(
-    "/{submission_id}", responses={404: {"description": "Submission not found"}}
+    "/{submission_id}",
+    response_model=SubmissionResponse,
+    responses={404: {"description": "Submission not found"}},
 )
 def get_submission(
     submission_id: int, session: DbSession, admin: CurrentAdmin
@@ -54,17 +59,24 @@ def get_submission(
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail=str(e))
 
 
-@router.post("", response_model=SubmissionResponse)
+@router.post(
+    "",
+    response_model=SubmissionResponse,
+    responses={409: {"description": "Submission cannot be added"}},
+)
 def add_submission(
     request: CreateSubmissionRequest, session: DbSession, user: CurrentUser
 ) -> Submission:
-    result = submission_services.insert_one(
-        user_id=user.github_id,
-        problem_id=request.problem_id,
-        accepted=request.accepted,
-        session=session,
-    )
-    session.commit()
+    try:
+        result = submission_services.insert_one(
+            user_id=user.github_id,
+            problem_id=request.problem_id,
+            accepted=request.accepted,
+            session=session,
+        )
+        session.commit()
+    except SubmissionConflictError as e:
+        raise HTTPException(status.HTTP_409_CONFLICT, detail=str(e))
     return result
 
 

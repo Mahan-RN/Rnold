@@ -216,6 +216,7 @@ class TestUpdateOne:
 
     def test_match_role_demote(self, make_user: UserMaker, db_session: Session) -> None:
         make_user(role=Role.ADMIN)
+        make_user(github_id=-2, username="admin 2", role=Role.ADMIN)
 
         result = user_services.update_one(-1, db_session, role=Role.USER)
 
@@ -393,3 +394,40 @@ class TestDeleteOneLastAdmin:
 
         with pytest.raises(LastAdminDeletionError):
             user_services.delete_one(-1, db_session)
+
+
+class TestUpdateOneLastAdmin:
+    def test_demote_only_admin(self, make_user: UserMaker, db_session: Session) -> None:
+        make_user(role=Role.ADMIN)
+        make_user(github_id=-2, username="user 2")
+
+        with pytest.raises(LastAdminDeletionError):
+            user_services.update_one(-1, db_session, role=Role.USER)
+        assert user_services.get_one(-1, db_session).role == Role.ADMIN
+
+    def test_keep_only_admin_as_admin(
+        self, make_user: UserMaker, db_session: Session
+    ) -> None:
+        make_user(role=Role.ADMIN)
+
+        result = user_services.update_one(-1, db_session, role=Role.ADMIN)
+
+        assert result.role == Role.ADMIN
+
+    def test_rename_only_admin(self, make_user: UserMaker, db_session: Session) -> None:
+        make_user(role=Role.ADMIN)
+
+        result = user_services.update_one(-1, db_session, username="renamed")
+
+        assert result.username == "renamed"
+        assert result.role == Role.ADMIN
+
+    def test_demote_user_when_one_admin(
+        self, make_user: UserMaker, db_session: Session
+    ) -> None:
+        make_user(role=Role.ADMIN)
+        make_user(github_id=-2, username="user 2")
+
+        result = user_services.update_one(-2, db_session, role=Role.USER)
+
+        assert result.role == Role.USER

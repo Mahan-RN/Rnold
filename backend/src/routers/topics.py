@@ -81,6 +81,6 @@ def delete_topic(topic_id: int, session: DbSession, admin: CurrentAdmin) -> Resp
     try:
         topic_services.delete_one(topic_id, session)
         session.commit()
-        return Response(content=None, status_code=status.HTTP_204_NO_CONTENT)
+        return Response(status_code=status.HTTP_204_NO_CONTENT)
     except TopicNotFoundError as e:
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail=str(e))

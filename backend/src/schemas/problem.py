@@ -35,9 +35,9 @@ class CreateProblemRequest(BaseModel):
 
 
 class PatchProblemRequest(BaseModel):
-    topic_id: int | None
-    sort_order: int | None
-    title: str | None
-    description: str | None
-    difficulty: Difficulty | None
-    starter_code: str | None
+    topic_id: int | None = None
+    sort_order: int | None = None
+    title: str | None = None
+    description: str | None = None
+    difficulty: Difficulty | None = None
+    starter_code: str | None = None

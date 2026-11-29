@@ -54,6 +54,11 @@ def update_one(
     username: str | None = None,
 ) -> User:
     try:
+        user = user_repository.get_one(github_id, session)
+
+        if _is_last_admin(user, session) and role == Role.USER:
+            raise LastAdminDeletionError("Last admin cannot be demoted")
+
         result = user_repository.update_one(github_id, session, username, role)
     except NotFoundError as e:
         raise UserNotFoundError from e
@@ -65,12 +70,16 @@ def delete_one(github_id: int, session: Session) -> None:
     try:
         user = user_repository.get_one(github_id, session)
 
-        users = user_repository.get_all(session)
-        admins = list(filter(lambda user: user.role == Role.ADMIN, users))
-
-        if user.role == Role.ADMIN and len(admins) <= 1:
+        if _is_last_admin(user, session):
             raise LastAdminDeletionError("Last admin cannot be deleted")
 
         user_repository.delete_one(github_id, session)
     except NotFoundError as e:
         raise UserNotFoundError from e
+
+
+def _is_last_admin(user: User, session: Session) -> bool:
+    users = user_repository.get_all(session)
+    admins = list(filter(lambda user: user.role == Role.ADMIN, users))
+
+    return user.role == Role.ADMIN and len(admins) <= 1

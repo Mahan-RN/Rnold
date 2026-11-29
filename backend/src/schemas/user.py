@@ -28,4 +28,4 @@ class UpdateUsernameRequest(BaseModel):
 
 
 class UpdateRoleRequest(BaseModel):
-    role: Role = Role.USER
+    role: Role
