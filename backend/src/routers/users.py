@@ -79,7 +79,10 @@ def update_username(
 
 @router.patch(
     "/{github_id}/role",
-    responses={404: {"description": "User not found"}},
+    responses={
+        404: {"description": "User not found"},
+        403: {"description": "Last admin cannot be demoted"},
+    },
     response_model=GetUser,
 )
 def update_user_role(
@@ -94,6 +97,8 @@ def update_user_role(
         return updated_user
     except UserNotFoundError as e:
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail=str(e))
+    except LastAdminDeletionError as e:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, detail=str(e))
 
 
 @router.delete(

@@ -54,6 +54,14 @@ def update_one(
     username: str | None = None,
 ) -> User:
     try:
+        user = user_repository.get_one(github_id, session)
+
+        users = user_repository.get_all(session)
+        admins = list(filter(lambda user: user.role == Role.ADMIN, users))
+
+        if user.role == Role.ADMIN and len(admins) <= 1 and role == Role.USER:
+            raise LastAdminDeletionError("Last admin cannot be deleted")
+
         result = user_repository.update_one(github_id, session, username, role)
     except NotFoundError as e:
         raise UserNotFoundError from e
