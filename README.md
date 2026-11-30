@@ -39,6 +39,18 @@
 </p>
 <br/>
 
+<p align="center">
+  <img alt="GitHub Actions Workflow Status" src="https://img.shields.io/github/actions/workflow/status/mahan-rn/rnold/ci.yml?style=flat-square&label=CI">
+  <img alt="GitHub License" src="https://img.shields.io/github/license/mahan-rn/rnold?style=flat-square">
+  <img alt="Static Badge" src="https://img.shields.io/badge/ruff-black?style=flat-square&label=code%20style&link=https%3A%2F%2Fgithub.com%2Fastral-sh%2Fruff">
+  <img alt="Static Badge" src="https://img.shields.io/badge/3.13-blue?style=flat-square&label=python&link=https%3A%2F%2Fgithub.com%2Fastral-sh%2Fruff">
+  <img alt="Static Badge" src="https://img.shields.io/badge/welcome-gold?style=flat-square&label=PRs&link=https%3A%2F%2Fgithub.com%2Fastral-sh%2Fruff">
+
+</p>
+
+
+
+
 # Rnold 💪
 
 Rnold is an interactive, browser-based platform for learning [R programming language](https://www.r-project.org/about.html).
