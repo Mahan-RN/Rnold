@@ -54,7 +54,7 @@
 
 Rnold is a free and open-source online coding platform for learning [R programming language](https://www.r-project.org/about.html).
 
-<sub>Disclaimer: this `readme` file is NOT AI written! I spent hours typing it by hand. So don't feel bad spending time to read it; I will appreciate it 🫡</sub>
+<sub>This `readme` file is NOT AI written! I typed it all by hand, so don't feel bad spending time to read it; I will appreciate it 🫡</sub>
 
 ## Table of Contents
 
