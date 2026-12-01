@@ -65,6 +65,7 @@ Rnold is a free and open-source online coding platform for learning [R programmi
 * [Tech Stack](#tech-stack)
   * [Backend](#backend)
   * [Frontend](#frontend)
+* [Architecture](#architecture)
 * [Contributing](#contributing)
 * [License](#license)
 * [Author](#author)
