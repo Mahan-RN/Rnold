@@ -1,3 +1,4 @@
+<!-- Tech stack badges -->
 <p align="center">
   <img width="400" src="assets/Rnold_logo.jpg" alt="Rnold logo">
 </p>
@@ -39,6 +40,7 @@
 </p>
 <br/>
 
+<!-- Repository badges -->
 <p align="center">
   <img alt="GitHub Actions Workflow Status" src="https://img.shields.io/github/actions/workflow/status/mahan-rn/rnold/ci.yml?style=flat-square&label=CI">
   <img alt="Codecov" src="https://img.shields.io/codecov/c/github/mahan-rn/rnold?style=flat-square&logo=codecov&color=%23BF40BF">
@@ -48,9 +50,30 @@
   <img alt="Static Badge" src="https://img.shields.io/badge/welcome-gold?style=flat-square&label=PRs&link=https%3A%2F%2Fgithub.com%2Fastral-sh%2Fruff">
 </p>
 
-
-
-
 # Rnold 💪
 
-Rnold is an interactive, browser-based platform for learning [R programming language](https://www.r-project.org/about.html).
+Rnold is a free and open-source online coding platform for learning [R programming language](https://www.r-project.org/about.html).
+
+<sub>Disclaimer: this `readme` file is NOT AI written! I spent hours typing it by hand. So don't feel bad spending time to read it; I will appreciate it 🫡</sub>
+
+## Table of Contents
+
+* [Why Rnold?](#why-rnold)
+  * [Scope](#scope)
+  * [Target Audience](#target-audience)
+* [Usage](#usage)
+* [License](#license)
+
+## Why Rnold?
+
+One of the first things that life science students are taught when learning R for the first time is how to load a CSV file, something like `df <- read.csv("your_file.csv")`. Around this time, they are also introduced to some magical words like *vectors* and *objects*.
+Then, they are asked to analyze some dataset, often using some *package* (another magical word) like `tidyverse` or `ggplot`. A long time ago, in a degree far, far away, I was one of those students. From my experience, this heavily outcome-oriented approach leads 
+to over reliance on already existing solutions, limits creativity, and reduces code comprehension. 
+
+### Scope
+
+### Target Audience
+
+## License
+
+This project is licensed under the [GLP-3.0](LICENSE).
