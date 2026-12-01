@@ -1,5 +1,5 @@
 .requestDeniedImg {
-    width: 35%;
+    width: clamp(220px, 35%, 500px);
     display: block;
     margin-left: auto;
     margin-right: auto;

@@ -37,8 +37,9 @@
 }
 
 #root {
-    width: 80%;
-    max-width: 100%;
+    width: 100%;
+    max-width: 1400px;
+    padding-inline: 16px;
     margin: 0 auto;
     text-align: left;
     min-height: 100svh;
@@ -49,6 +50,11 @@
 
 body {
     margin: 0;
+}
+
+img {
+    max-width: 100%;
+    height: auto;
 }
 
 h1,

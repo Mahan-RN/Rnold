@@ -5,8 +5,9 @@
 }
 
 .rootLogo img {
-    width: 400px;
+    width: min(400px, 100%);
     padding: 10px;
+    box-sizing: border-box;
 }
 
 .gridContainer {
@@ -54,4 +55,22 @@
 .active {
     color: #65d0f4;
     font-weight: bold;
+}
+
+@media (max-width: 650px) {
+    .gridContainer {
+        grid-template-columns: 1fr;
+        gap: 8px;
+    }
+
+    .gridItem2 {
+        justify-self: start;
+    }
+
+    .navigationBar {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 8px;
+    }
 }

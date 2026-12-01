@@ -141,3 +141,13 @@
     outline: 2px solid #dc2626;
     outline-offset: 2px;
 }
+
+@media (max-width: 650px) {
+    .Trigger {
+        white-space: normal;
+        height: auto;
+        min-height: 2rem;
+        padding-block: 6px;
+        text-align: left;
+    }
+}
