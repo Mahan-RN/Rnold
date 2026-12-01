@@ -2,4 +2,5 @@
     border: 1px var(--border) solid;
     margin-top: 10px;
     padding: 0px 5px;
+    overflow-x: auto;
 }

@@ -1,5 +1,5 @@
 .errorImg {
-    width: 20%;
+    width: clamp(180px, 20%, 400px);
     display: block;
     margin-left: auto;
     margin-right: auto;

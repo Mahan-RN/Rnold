@@ -6,6 +6,7 @@
     width: 100%;
     max-width: 520px;
     padding: 24px;
+    box-sizing: border-box;
 
     background-color: var(--surface);
     border: 1px solid var(--border);

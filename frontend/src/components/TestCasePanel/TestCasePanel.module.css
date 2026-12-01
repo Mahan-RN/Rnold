@@ -2,3 +2,8 @@
     display: block;
     width: 100%;
 }
+
+.panelContainer pre {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}

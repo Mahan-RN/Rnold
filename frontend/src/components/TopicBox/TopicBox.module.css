@@ -40,3 +40,14 @@
 .flexContainer li::before {
     content: counter(problem) ".";
 }
+
+@media (max-width: 650px) {
+    .flexContainer li {
+        margin: 8px 0;
+        padding: 10px 12px;
+    }
+
+    .flexContainer h2 {
+        font-size: x-large;
+    }
+}
