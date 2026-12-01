@@ -62,8 +62,12 @@ Rnold is a free and open-source online coding platform for learning [R programmi
 * [Why Rnold?](#why-rnold)
   * [Scope](#scope)
   * [Target Audience](#target-audience)
-* [Usage](#usage)
+* [Tech Stack](#tech-stack)
+  * [Backend](#backend)
+  * [Frontend](#frontend)
+* [Contributing](#contributing)
 * [License](#license)
+* [Author](#author)
 
 ## Motivation
 
@@ -100,6 +104,35 @@ No programming background is needed to use Rnold. You will probably have to Goog
 
 If you are a R pro, try some of the more challenging questions and consider contributing to Rnold by opening a GitHub issue and suggesting additional problems to add.  
 
+## Tech Stack
+
+### Backend
+- **[Python](https://www.python.org/)**: core language
+- **[FastAPI](https://fastapi.tiangolo.com/)**: web framework for the REST API
+- **[SQLAlchemy](https://www.sqlalchemy.org/)**: ORM and database toolkit
+- **[PostgreSQL](https://www.postgresql.org/)**: relational database
+
+### Frontend
+- **[React](https://react.dev/)** + **[TypeScript](https://www.typescriptlang.org/)**: UI library with static typing
+- **[Vite](https://vitejs.dev/)**: dev server and build tool
+- **[React Router](https://reactrouter.com/)**: client-side routing
+- **[WebR](https://docs.r-wasm.org/webr/latest/)**: client-side R language compiler 
+
+## Architecture
+
+Here is a diagram of the high-level architecture of Rnold:
+
+## Contributing
+
+Contributions are welcome. See [CONTRIBUTING](CONTRIBUTING) for how to setup the project locally and run the app.
+
 ## License
 
 This project is licensed under the [GLP-3.0](LICENSE).
+
+## Author
+
+**Mahan Rafieenaini**: designed, developed, and maintained by me.
+
+- GitHub: [@Mahan-RN](https://github.com/mahan-rn)
+- LinkedIn: [Mahan Rafieenaini](https://www.linkedin.com/in/mahan-rafieenaini)
