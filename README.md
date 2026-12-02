@@ -1,5 +1,6 @@
+<!-- Tech stack badges -->
 <p align="center">
-  <img width="400" src="assets/Rnold_logo.jpg" alt="Rnold logo">
+  <img width="400px" src="assets/Rnold_logo.jpg" alt="Rnold logo">
 </p>
 <br/>
 <p align="center">
@@ -39,6 +40,7 @@
 </p>
 <br/>
 
+<!-- Repository badges -->
 <p align="center">
   <img alt="GitHub Actions Workflow Status" src="https://img.shields.io/github/actions/workflow/status/mahan-rn/rnold/ci.yml?style=flat-square&label=CI">
   <img alt="Codecov" src="https://img.shields.io/codecov/c/github/mahan-rn/rnold?style=flat-square&logo=codecov&color=%23BF40BF">
@@ -48,9 +50,94 @@
   <img alt="Static Badge" src="https://img.shields.io/badge/welcome-gold?style=flat-square&label=PRs&link=https%3A%2F%2Fgithub.com%2Fastral-sh%2Fruff">
 </p>
 
-
-
-
 # Rnold 💪
 
-Rnold is an interactive, browser-based platform for learning [R programming language](https://www.r-project.org/about.html).
+Rnold is a free and open-source online coding platform for learning [R programming language](https://www.r-project.org/about.html).
+
+<sub>This `readme` file is NOT AI written! I typed it all by hand, so don't feel bad spending time to read it; I will appreciate it 🫡</sub>
+
+## Table of Contents
+
+* [Motivation](#motivation)
+* [Why Rnold?](#why-rnold)
+  * [Scope](#scope)
+  * [Target Audience](#target-audience)
+* [Tech Stack](#tech-stack)
+  * [Backend](#backend)
+  * [Frontend](#frontend)
+* [Architecture](#architecture)
+* [Contributing](#contributing)
+* [License](#license)
+* [Author](#author)
+
+## Motivation
+
+One of the first things that life science students are taught when learning R for the first time is how to load a CSV file, something like `df <- read.csv("your_file.csv")`. Around this time, they are also introduced to some magical words like *vectors* and *objects*.
+Then, they are asked to analyze some dataset, often using some *package* (another magical word) like `tidyverse` or `ggplot`. A long time ago, in a degree far, far away*, I was one of those students. From my experience, this heavily outcome-oriented approach leads 
+to over reliance on already existing solutions**, limits creativity, and reduces code comprehension. 
+
+These lead to Rnold, my first full-stack personal project. Read below to learn how Rnold helps with these issues and empowers learners to write and understand R better.
+
+<sub>*Well, perhaps not that long time ago. I finished my honours biology degree in spring 2025 and started CS in fall 2025. And in the last year of my biol degree I took more CS and math courses combined than biology 😈.</sub>
+
+<sub>**For example, copy pasting code from Stack Overflow in the old days or more recently, asking AI agents to do everything, without putting much thought into it.</sub>
+
+## Why Rnold?
+
+Whether you are a student interested in learning R or an instructor looking for a modern and accessible resource for your students, Rnold is probably the right resource for you:
+
+- **✅ Beginner Friendly** - No programming background needed. Curriculum is structured and moves incrementally, building on previous topics. 
+- **✅ Accessible** - Anyone with internet connection and a computer can access Rnold.
+- **✅ No Setup Needed** - No need to install and setup an IDE (e.g., RStudio or VSCode). No need to spend time finding the right dataset and framing your question.
+- **✅ Code Auto-grading** - Get feedback on your solution with a single click.
+- **✅ Free and Open-source** - No subscriptions, no pay walls. All the code is open-source, increasing trust
+- **✅ Actively Maintained and Open for Request** - I plan to maintain this project for the long-term and improve it overtime. Suggestions and requests are welcome.  
+
+### Scope
+
+Rnold is focused on helping students build a strong foundation in base R and through this, expose them to key computer science ideas that will be applicable to any task and any dataset, in any programming language. 
+
+Although R comes with many powerful packages that are indispensable to many data analysis tasks, at this time Rnold does not try to cover any of them and is solely focused on base R (which ultimately every package relies on). 
+
+### Target Audience
+
+No programming background is needed to use Rnold. You will probably have to Google things, but that's a skill itself. 
+
+If you are a R pro, try some of the more challenging questions and consider contributing to Rnold by opening a GitHub issue and suggesting additional problems to add.  
+
+## Tech Stack
+
+### Backend
+- **[Python](https://www.python.org/)**: core language
+- **[FastAPI](https://fastapi.tiangolo.com/)**: web framework for the REST API
+- **[SQLAlchemy](https://www.sqlalchemy.org/)**: ORM and database toolkit
+- **[PostgreSQL](https://www.postgresql.org/)**: relational database
+
+### Frontend
+- **[React](https://react.dev/)** + **[TypeScript](https://www.typescriptlang.org/)**: UI library with static typing
+- **[Vite](https://vitejs.dev/)**: dev server and build tool
+- **[React Router](https://reactrouter.com/)**: client-side routing
+- **[WebR](https://docs.r-wasm.org/webr/latest/)**: client-side R language compiler 
+
+## Architecture
+
+A high-level architecture diagram of Rnold showing how the tech stack works together:
+
+<p align="center">
+    <img width="800px" src="docs/Rnold_architecture_diagram.drawio.svg" alt="Rnold architecture diagram">
+</p>
+
+## Contributing
+
+Contributions are welcome. See [CONTRIBUTING](CONTRIBUTING) for how to setup the project locally and run the app.
+
+## License
+
+This project is licensed under the [GLP-3.0](LICENSE).
+
+## Author
+
+**Mahan Rafieenaini**: designed, developed, and maintained by me.
+
+- GitHub: [@Mahan-RN](https://github.com/mahan-rn)
+- LinkedIn: [Mahan Rafieenaini](https://www.linkedin.com/in/mahan-rafieenaini)
