@@ -1,9 +1,7 @@
 from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, HTTPException, status
-from sqlalchemy import text
-from sqlalchemy.exc import OperationalError
+from fastapi import FastAPI
 from starlette.middleware.sessions import SessionMiddleware
 
 import src.models  # pyright: ignore[reportUnusedImport] # noqa: F401
@@ -13,6 +11,7 @@ from src.routers import (
     auth_router,
     curriculum_router,
     evaluation_cases_router,
+    health_router,
     problems_router,
     submissions_router,
     topics_router,
@@ -51,6 +50,8 @@ app.add_middleware(
     https_only=False,
 )
 
+app.include_router(health_router)  # No prefix, UI doesn't need to know them
+
 app.include_router(users_router, prefix=API_PREFIX)
 app.include_router(auth_router, prefix=API_PREFIX)
 app.include_router(curriculum_router, prefix=API_PREFIX)
@@ -58,25 +59,3 @@ app.include_router(evaluation_cases_router, prefix=API_PREFIX)
 app.include_router(problems_router, prefix=API_PREFIX)
 app.include_router(submissions_router, prefix=API_PREFIX)
 app.include_router(topics_router, prefix=API_PREFIX)
-
-
-@app.get("/health", tags=["Health"])
-async def health_check() -> dict[str, str]:
-    return {"status": "ok"}
-
-
-@app.get(
-    "/ready",
-    tags=["Health"],
-    responses={503: {"description": "Database connection readiness check failed"}},
-)
-def readiness_check() -> dict[str, str]:
-    try:
-        with SessionLocal() as session:
-            session.execute(text("SELECT 1"))
-        return {"status": "ready"}
-    except OperationalError:
-        raise HTTPException(
-            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail="Database unavailable",
-        )
