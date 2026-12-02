@@ -129,11 +129,11 @@ A high-level architecture diagram of Rnold showing how the tech stack works toge
 
 ## Contributing
 
-Contributions are welcome. See [CONTRIBUTING](CONTRIBUTING) for how to setup the project locally and run the app.
+Contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING) for how to setup the project locally and run the app.
 
 ## License
 
-This project is licensed under the [GLP-3.0](LICENSE).
+This project is licensed under the [GNU General Public License v3.0 (GPL-3.0)](LICENSE).
 
 ## Author
 
