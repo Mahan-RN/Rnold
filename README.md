@@ -1,6 +1,6 @@
 <!-- Tech stack badges -->
 <p align="center">
-  <img width="400" src="assets/Rnold_logo.jpg" alt="Rnold logo">
+  <img width="400px" src="assets/Rnold_logo.jpg" alt="Rnold logo">
 </p>
 <br/>
 <p align="center">
@@ -121,7 +121,11 @@ If you are a R pro, try some of the more challenging questions and consider cont
 
 ## Architecture
 
-Here is a diagram of the high-level architecture of Rnold:
+A high-level architecture diagram of Rnold showing how the tech stack works together:
+
+<p align="center">
+    <img width="800px" src="docs/Rnold_architecture_diagram.drawio.svg" alt="Rnold architecture diagram">
+</p>
 
 ## Contributing
 
