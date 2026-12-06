@@ -10,7 +10,6 @@
 
 # Misc
 .coverage
-problem_parser.log
 .git
 **/.DS_Store
 
