@@ -2,7 +2,7 @@ from datetime import datetime
 from enum import IntEnum, auto
 from typing import TYPE_CHECKING
 
-from sqlalchemy import DateTime, func
+from sqlalchemy import BigInteger, DateTime, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from src.database import Base
@@ -19,7 +19,9 @@ class Role(IntEnum):
 class User(Base):
     __tablename__ = "users"
 
-    github_id: Mapped[int] = mapped_column(primary_key=True, autoincrement=False)
+    github_id: Mapped[int] = mapped_column(
+        BigInteger, primary_key=True, autoincrement=False
+    )
     github_email: Mapped[str]
     username: Mapped[str]
     created_at: Mapped[datetime] = mapped_column(
