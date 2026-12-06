@@ -28,7 +28,7 @@ class Submission(Base):
     user: Mapped["User"] = relationship(back_populates="submissions", init=False)
     problem: Mapped["Problem"] = relationship(back_populates="submissions", init=False)
 
-    __table_args__ = (Index("idx_user_problem", "user_id", "problem_id"),)
+    __table_args__ = (Index(None, "user_id", "problem_id"),)
 
     def __repr__(self) -> str:
         return f"""

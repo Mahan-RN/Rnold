@@ -23,9 +23,7 @@ class EvaluationCase(Base):
         back_populates="evaluation_cases", init=False
     )
 
-    __table_args__ = (
-        UniqueConstraint("problem_id", "sort_order", name="problemID_sortOrder_unique"),
-    )
+    __table_args__ = (UniqueConstraint("problem_id", "sort_order"),)
 
     def __repr__(self) -> str:
         return f"""
