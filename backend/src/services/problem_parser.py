@@ -21,8 +21,6 @@ class ParserOutput(TypedDict):
     test_cases: list[ParsedTestCase]
 
 
-logging.basicConfig(level=logging.DEBUG)
-
 logger = logging.getLogger(__name__)
 
 

@@ -7,6 +7,7 @@ from starlette.middleware.sessions import SessionMiddleware
 import src.models  # pyright: ignore[reportUnusedImport] # noqa: F401
 from src.config import app_settings, git_auth_settings
 from src.database import Base, SessionLocal, engine
+from src.logging_config import setup_logging
 from src.routers import (
     auth_router,
     curriculum_router,
@@ -39,6 +40,8 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None]:
             load_problem_data(db_session, app_settings.problems_dir)
     yield
 
+
+setup_logging(app_settings.log_level)
 
 app = FastAPI(lifespan=lifespan)
 app.add_middleware(

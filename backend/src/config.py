@@ -19,6 +19,7 @@ git_auth_settings = GitAuthSettings()  # pyright: ignore[reportCallIssue]
 
 
 class AppSettings(BaseSettings):
+    log_level: str = "INFO"
     topics_dir: Path
     problems_dir: Path
     load_topics_on_startup: bool = True
