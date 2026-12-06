@@ -4,13 +4,18 @@
 **/*.ruff_cache
 **/*.mypy_cache
 
-# Misc
+# Environment files
+.env
 .env.example
+
+# Misc
 .coverage
 problem_parser.log
+.git
+**/.DS_Store
 
 # Tests
 tests
 
 # Virtual Environment
-.venv
+**/.venv
