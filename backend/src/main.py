@@ -49,8 +49,8 @@ app.add_middleware(
     secret_key=git_auth_settings.session_secret_key.get_secret_value(),
     same_site="lax",
     max_age=30 * 60,
-    # Set to True in production
-    https_only=False,
+    # Set to True in production!
+    https_only=app_settings.https_only,
 )
 
 app.include_router(health_router)  # No prefix, UI doesn't need to know them
