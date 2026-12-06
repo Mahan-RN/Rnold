@@ -84,6 +84,21 @@ export default function AboutPage() {
                 Rnold uses only essential cookies, which are required for
                 authentication.
             </p>
+            <p>
+                Rnold uses{" "}
+                <a
+                    href="https://umami.is"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                >
+                    Umami
+                </a>
+                , a privacy-friendly analytics service, to understand how the
+                site is used. Umami does not use cookies, does not track you
+                across websites, and does not collect any personal information.
+                It only records anonymous, aggregate data such as page views,
+                referring sites, browser and device type, and country.
+            </p>
 
             <h2>Author</h2>
             <p>
