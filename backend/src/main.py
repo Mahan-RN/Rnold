@@ -6,7 +6,7 @@ from starlette.middleware.sessions import SessionMiddleware
 
 import src.models  # pyright: ignore[reportUnusedImport] # noqa: F401
 from src.config import app_settings, git_auth_settings
-from src.database import Base, SessionLocal, engine
+from src.database import SessionLocal
 from src.logging_config import setup_logging
 from src.routers import (
     auth_router,
@@ -26,9 +26,6 @@ API_PREFIX = "/api"
 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncGenerator[None]:
-    # Create tables
-    Base.metadata.create_all(bind=engine)
-
     # Load topics
     if app_settings.load_topics_on_startup:
         with SessionLocal() as db_session:
