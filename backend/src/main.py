@@ -7,6 +7,7 @@ from starlette.middleware.sessions import SessionMiddleware
 import src.models  # pyright: ignore[reportUnusedImport] # noqa: F401
 from src.config import app_settings, git_auth_settings
 from src.database import Base, SessionLocal, engine
+from src.logging_config import setup_logging
 from src.routers import (
     auth_router,
     curriculum_router,
@@ -40,14 +41,16 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None]:
     yield
 
 
+setup_logging(app_settings.log_level)
+
 app = FastAPI(lifespan=lifespan)
 app.add_middleware(
     SessionMiddleware,
     secret_key=git_auth_settings.session_secret_key.get_secret_value(),
     same_site="lax",
     max_age=30 * 60,
-    # Set to True in production
-    https_only=False,
+    # Set to True in production!
+    https_only=app_settings.https_only,
 )
 
 app.include_router(health_router)  # No prefix, UI doesn't need to know them
