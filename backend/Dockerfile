@@ -52,4 +52,4 @@ USER nonroot
 
 EXPOSE 8000
 
-CMD [ "fastapi", "run" ]
+CMD [ "alembic", "upgrade", "head", "&&", "fastapi", "run" ]
