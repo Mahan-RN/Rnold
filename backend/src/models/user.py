@@ -19,7 +19,7 @@ class Role(IntEnum):
 class User(Base):
     __tablename__ = "users"
 
-    github_id: Mapped[int] = mapped_column(primary_key=True)
+    github_id: Mapped[int] = mapped_column(primary_key=True, autoincrement=False)
     github_email: Mapped[str]
     username: Mapped[str]
     created_at: Mapped[datetime] = mapped_column(
