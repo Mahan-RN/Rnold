@@ -12,4 +12,5 @@ services:
       - problems_dir=/app/data/problems
     extra_hosts:
       - "host.docker.internal:host-gateway"
-    
+    # Run migrations locally before starting the app (on Render this is the pre-deploy command)
+    command: ["sh", "-c", "alembic upgrade head && exec fastapi run --port 8000"]

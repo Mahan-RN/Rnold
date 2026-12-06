@@ -52,5 +52,6 @@ USER nonroot
 
 EXPOSE 8000
 
-# Run migrations and then start fastapi; exec makes fastapi PID 1 so it receives stop signals
-CMD alembic upgrade head && exec fastapi run --port ${PORT:-8000}
+# Start fastapi; exec makes it PID 1 so it receives stop signals.
+# Migrations run separately (Render pre-deploy command, compose.yml locally).
+CMD exec fastapi run --port ${PORT:-8000}
