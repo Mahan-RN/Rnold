@@ -10,6 +10,9 @@
     <a href="https://www.postgresql.org/">
     <img src="https://img.shields.io/badge/PostgreSQL-316192?style=for-the-badge&logo=postgresql&logoColor=white" alt="PostgreSQL badge">
     </a>
+    <a href="https://www.docker.com/">
+    <img src="https://img.shields.io/badge/Docker-2CA5E0?style=for-the-badge&logo=docker&logoColor=white" alt="Docker badge">
+    </a>
     <a href="https://react.dev/">
     <img src="https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB" alt="React badge">
     </a>
@@ -44,10 +47,11 @@
 <p align="center">
   <img alt="GitHub Actions Workflow Status" src="https://img.shields.io/github/actions/workflow/status/mahan-rn/rnold/ci.yml?style=flat-square&label=CI">
   <img alt="Codecov" src="https://img.shields.io/codecov/c/github/mahan-rn/rnold?style=flat-square&logo=codecov&color=%23BF40BF">
-  <img alt="GitHub License" src="https://img.shields.io/github/license/mahan-rn/rnold?style=flat-square">
-  <img alt="Static Badge" src="https://img.shields.io/badge/ruff-black?style=flat-square&label=code%20style&link=https%3A%2F%2Fgithub.com%2Fastral-sh%2Fruff">
-  <img alt="Static Badge" src="https://img.shields.io/badge/3.13-blue?style=flat-square&label=python&link=https%3A%2F%2Fwww.python.org%2F">
-  <img alt="Static Badge" src="https://img.shields.io/badge/welcome-gold?style=flat-square&label=PRs&link=https%3A%2F%2Fgithub.com%2Fmahan-rn%2Frnold%2Fpulls">
+  <img alt="GitHub License" src="https://img.shields.io/github/license/mahan-rn/rnold?style=flat-square&logo=gnu&link=https%3A%2F%2Fgithub.com%2FMahan-RN%2FRnold%2Fblob%2Fmain%2FLICENSE">
+  <img alt="Static Badge" src="https://img.shields.io/badge/code_style-ruff-black?style=flat-square&logo=Ruff&link=https%3A%2F%2Fdocs.astral.sh%2Fruff%2F">
+  <img alt="Static Badge" src="https://img.shields.io/badge/python-3.13-blue?style=flat-square&logo=python&link=https%3A%2F%2Fwww.python.org%2F">
+  <img alt="Static Badge" src="https://img.shields.io/badge/PRs-welcome-gold?style=flat-square">
+
 </p>
 
 # Rnold 💪
