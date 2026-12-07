@@ -64,6 +64,8 @@
 
 Rnold is a free and open-source online coding platform for learning the [R programming language](https://www.r-project.org/about.html).
 
+**Try it now at [rnold.ca](https://rnold.ca/)**, no setup needed 🚀🚀🚀.
+
 <sub>This `readme` file is NOT AI written! I typed it all by hand, so don't feel bad spending time to read it; I'd appreciate it 🫡</sub>
 
 ## Table of Contents
@@ -136,6 +138,7 @@ If you are an R pro, try some of the more challenging questions and consider con
 - **[Render](https://render.com/)**: hosting for the backend, static frontend, and managed PostgreSQL database
 - **[Cloudflare](https://www.cloudflare.com/)**: DNS and CDN
 - **[Umami](https://umami.is/)**: privacy-focused web analytics
+- **[GitHub](https://github.com/)**: OAuth 2.0 provider
 
 ## Architecture
 
@@ -144,6 +147,8 @@ A high-level architecture diagram of Rnold showing how the tech stack works toge
 <p align="center">
     <img width="800px" src="docs/Rnold_architecture_diagram.drawio.svg" alt="Rnold architecture diagram">
 </p>
+
+(This diagram ignores some details for simplicity, like 3rd-party services and Docker containerization)
 
 ## Contributing
 
