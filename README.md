@@ -40,6 +40,12 @@
     <a href="https://www.typescriptlang.org/">
     <img src="https://img.shields.io/badge/typescript-%23007ACC.svg?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript badge">
     </a>
+    <a href="https://render.com/">
+    <img src="https://img.shields.io/badge/render-%23000000.svg?style=for-the-badge&logo=render&logoColor=white" alt="Render">
+    </a>
+    <a href="https://www.cloudflare.com/">
+    <img src="https://img.shields.io/badge/Cloudflare-%23F38020.svg?style=for-the-badge&logo=Cloudflare&logoColor=white" alt="Cloudflare">
+    </a>
 </p>
 <br/>
 
@@ -58,6 +64,8 @@
 
 Rnold is a free and open-source online coding platform for learning the [R programming language](https://www.r-project.org/about.html).
 
+**Try it now at [rnold.ca](https://rnold.ca/)**, no setup needed 🚀🚀🚀.
+
 <sub>This `readme` file is NOT AI written! I typed it all by hand, so don't feel bad spending time to read it; I'd appreciate it 🫡</sub>
 
 ## Table of Contents
@@ -69,6 +77,7 @@ Rnold is a free and open-source online coding platform for learning the [R progr
 * [Tech Stack](#tech-stack)
   * [Backend](#backend)
   * [Frontend](#frontend)
+  * [Third-party Services](#third-party-services)
 * [Architecture](#architecture)
 * [Contributing](#contributing)
 * [License](#license)
@@ -116,12 +125,20 @@ If you are an R pro, try some of the more challenging questions and consider con
 - **[FastAPI](https://fastapi.tiangolo.com/)**: web framework for the REST API
 - **[SQLAlchemy](https://www.sqlalchemy.org/)**: ORM and database toolkit
 - **[PostgreSQL](https://www.postgresql.org/)**: relational database
+- **[Alembic](https://alembic.sqlalchemy.org/)**: database migrations
+- **[Docker](https://www.docker.com/)**: containerization for deployment
 
 ### Frontend
 - **[React](https://react.dev/)** + **[TypeScript](https://www.typescriptlang.org/)**: UI library with static typing
 - **[Vite](https://vite.dev/)**: dev server and build tool
 - **[React Router](https://reactrouter.com/)**: client-side routing
 - **[WebR](https://docs.r-wasm.org/webr/latest/)**: client-side R runtime (via WebAssembly) 
+
+### Third-party Services
+- **[Render](https://render.com/)**: hosting for the backend, static frontend, and managed PostgreSQL database
+- **[Cloudflare](https://www.cloudflare.com/)**: DNS and CDN
+- **[Umami](https://umami.is/)**: privacy-focused web analytics
+- **[GitHub](https://github.com/)**: OAuth 2.0 provider
 
 ## Architecture
 
@@ -130,6 +147,8 @@ A high-level architecture diagram of Rnold showing how the tech stack works toge
 <p align="center">
     <img width="800px" src="docs/Rnold_architecture_diagram.drawio.svg" alt="Rnold architecture diagram">
 </p>
+
+(This diagram ignores some details for simplicity, like 3rd-party services and Docker containerization)
 
 ## Contributing
 
