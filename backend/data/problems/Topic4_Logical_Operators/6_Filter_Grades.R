@@ -25,7 +25,7 @@ FilterGrades <- function(grades) {
 #@ Test Case
 # sort_order: 10
 # begin_test_case
-testthat::expect_equal(FilterEvens(c()), 
+testthat::expect_equal(FilterGrades(c()), 
                        c())
 #end_test_case
 
