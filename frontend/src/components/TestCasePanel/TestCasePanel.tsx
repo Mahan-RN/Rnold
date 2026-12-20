@@ -4,7 +4,7 @@ import { materialDark } from "@uiw/codemirror-theme-material";
 import CodeMirror from "@uiw/react-codemirror";
 import styles from "src/components/TestCasePanel/TestCasePanel.module.css";
 import type { TestCasesResponse } from "src/loaders/ProblemPageLoader";
-import type { TestResult } from "src/services/rubSubmission";
+import type { TestResult } from "src/services/runSubmission";
 
 interface TestCasePanelProps {
     testCase: TestCasesResponse;

@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import Markdown from "react-markdown";
 import { useLoaderData, useLocation } from "react-router";
@@ -6,7 +5,7 @@ import CodeEditor from "src/components/CodeEditor/CodeEditor";
 import TestCasePanel from "src/components/TestCasePanel/TestCasePanel";
 import type problemPageLoader from "src/loaders/ProblemPageLoader";
 import styles from "src/pages/ProblemPage/ProblemPage.module.css";
-import type { TestResult } from "src/services/rubSubmission";
+import type { TestResult } from "src/services/runSubmission";
 
 export default function ProblemPage() {
     const loaderData = useLoaderData<typeof problemPageLoader>();
@@ -23,21 +22,15 @@ export default function ProblemPage() {
     let difficultyElm;
     if (difficulty === 1) {
         difficultyElm = (
-            <span className={`${styles.badge} ${styles.easy}`}>
-                Easy
-            </span>
+            <span className={`${styles.badge} ${styles.easy}`}>Easy</span>
         );
     } else if (difficulty === 2) {
         difficultyElm = (
-            <span className={`${styles.badge} ${styles.normal}`}>
-                Medium
-            </span>
+            <span className={`${styles.badge} ${styles.normal}`}>Medium</span>
         );
     } else {
         difficultyElm = (
-            <span className={`${styles.badge} ${styles.hard}`}>
-                Hard
-            </span>
+            <span className={`${styles.badge} ${styles.hard}`}>Hard</span>
         );
     }
 
@@ -63,9 +56,7 @@ export default function ProblemPage() {
                     {accepted !== null && (
                         <span
                             className={`${styles.status} ${
-                                accepted
-                                    ? styles.completed
-                                    : styles.incomplete
+                                accepted ? styles.completed : styles.incomplete
                             }`}
                         >
                             <span aria-hidden="true">
@@ -89,9 +80,7 @@ export default function ProblemPage() {
                 onTestResults={setTestResults}
             />
 
-            <div className={styles.testCasesContainer}>
-                {testCaseElements}
-            </div>
+            <div className={styles.testCasesContainer}>{testCaseElements}</div>
         </div>
     );
 }

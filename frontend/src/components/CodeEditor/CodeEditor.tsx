@@ -8,8 +8,8 @@ import styles from "src/components/CodeEditor/CodeEditor.module.css";
 import OutputTerminal from "src/components/OutputTerminal/OutputTerminal";
 import type { TestCasesResponse } from "src/loaders/ProblemPageLoader";
 import type rootLayoutLoader from "src/loaders/RootLayoutLoader";
-import type { TestResult } from "src/services/rubSubmission";
-import { runSubmission } from "src/services/rubSubmission";
+import type { TestResult } from "src/services/runSubmission";
+import { runSubmission } from "src/services/runSubmission";
 
 interface CodeEditorProps {
     problemID: number;
