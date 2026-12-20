@@ -68,6 +68,8 @@ Rnold is a free and open-source online coding platform for learning the [R progr
 
 <sub>This `readme` file is NOT AI written! I typed it all by hand, so don't feel bad spending time to read it; I'd appreciate it 🫡</sub>
 
+https://github.com/user-attachments/assets/8bf38f1d-a3ef-4bed-a04b-aaf50cfdb28d
+
 ## Table of Contents
 
 * [Motivation](#motivation)
