@@ -17,3 +17,14 @@ export default async function getWebR(): Promise<WebR> {
 
     return instance;
 }
+
+/**
+ * Kill the current webR worker (e.g. one stuck in an infinite loop) and start
+ * a fresh one in the background so the next submission doesn't wait for it.
+ */
+export function resetWebR(): void {
+    const current = instance;
+    instance = null;
+    current?.then((webR) => webR.close()).catch(() => {});
+    getWebR().catch(() => {});
+}
